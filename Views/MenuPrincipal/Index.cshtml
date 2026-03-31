@@ -1,0 +1,734 @@
+﻿@model FrontProyectoFit.Models.MenuPrincipalModel
+@{
+    ViewBag.Title = "Menú Principal";
+    string activeSection = ViewBag.ActiveSection?.ToString() ?? "rutinas";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title | FitForge</title>
+    <link rel="stylesheet" href="~/Content/Styless.css?v=3.0.0">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+            <h1 class="app-title">FitForge</h1>
+        </div>
+        <button class="logout-btn" id="logout-btn">Cerrar Sesión</button>
+    </header>
+
+    <div class="main-container">
+        <!-- Menú lateral -->
+        <nav class="sidebar" id="sidebar">
+            <h3>Panel Principal</h3>
+            <div class="menu-item @(activeSection == "rutinas" ? "active" : "")" data-section="rutinas">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+                </svg>
+                <span>Rutinas</span>
+            </div>
+            <div class="menu-item @(activeSection == "ejercicios" ? "active" : "")" data-section="ejercicios">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z" />
+                </svg>
+                <span>Ejercicios</span>
+            </div>
+            <div class="menu-item @(activeSection == "clientes" ? "active" : "")" data-section="clientes">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                </svg>
+                <span>Clientes</span>
+            </div>
+            <div class="menu-item @(activeSection == "settings" ? "active" : "")" data-section="settings">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+                </svg>
+                <span>Configuración</span>
+            </div>
+        </nav>
+        <!-- Área de contenido principal -->
+        <main class="content-area" id="content">
+            <!-- Mostrar errores si existen -->
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert error">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <p>@error.ErrorMessage</p>
+                    }
+                </div>
+            }
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ViewBag.Error?.ToString()))
+            {
+                <div class="alert error">
+                    <strong>Error:</strong> @ViewBag.Error
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ViewBag.Mensaje?.ToString()))
+            {
+                <div class="alert info">
+                    @ViewBag.Mensaje
+                </div>
+            }
+
+            <!-- Contenido de Rutinas -->
+            <div class="content-card" id="rutinas-content" style="display: @(activeSection == "rutinas" ? "block" : "none");">
+                <h2>📋 Gestión de Rutinas</h2>
+
+                <!-- Botones de acción para rutinas -->
+                <div class="section-header">
+                    <div class="action-buttons">
+                        <button class="create-btn" id="toggle-rutina-btn">
+                            <span id="toggle-text">➕ Nueva Rutina</span>
+                        </button>
+                        <button class="refresh-btn" id="refresh-rutinas-btn">
+                            🔄 Actualizar
+                        </button>
+                    </div>
+
+                    <!-- Buscador de rutinas -->
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="search-rutinas" placeholder="Buscar rutinas por nombre, descripción u objetivo..." class="search-input">
+                            <button class="search-btn" id="search-rutinas-btn">🔍 Buscar</button>
+                            <button class="clear-btn" id="clear-rutinas-btn">🗑️ Limpiar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario para crear rutina -->
+                <div class="form-container" id="formulario-rutina" style="display: none;">
+                    @using (Html.BeginForm("CrearRutina", "MenuPrincipal", FormMethod.Post, new { @class = "rutina-form", id = "form-rutina" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <h3 style="margin-bottom: 1.5rem; color: #28a745;">Crear Nueva Rutina</h3>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Nombre, "Nombre de la Rutina:")
+                            @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", placeholder = "Ej: Rutina de Fuerza", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Nombre, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Descripcion, "Descripción:")
+                            @Html.TextAreaFor(m => m.Descripcion, new { @class = "form-control", placeholder = "Describe la rutina, ejercicios principales, duración...", rows = 4 })
+                            @Html.ValidationMessageFor(m => m.Descripcion, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div style="display: flex; gap: 1rem;">
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Objetivo, "Objetivo:")
+                                @Html.DropDownListFor(m => m.Objetivo, new SelectList(new[] {
+                                    new { Value = "", Text = "Selecciona un objetivo" },
+                                    new { Value = "Perdida de peso", Text = "Pérdida de peso" },
+                                    new { Value = "Ganancia muscular", Text = "Ganancia muscular" },
+                                    new { Value = "Resistencia", Text = "Resistencia" },
+                                    new { Value = "Fuerza", Text = "Fuerza" },
+                                    new { Value = "Rehabilitacion", Text = "Rehabilitación" },
+                                    new { Value = "Flexibilidad", Text = "Flexibilidad" }
+                                }, "Value", "Text"), new { @class = "form-control", required = "required" })
+                                @Html.ValidationMessageFor(m => m.Objetivo, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Nivel, "Nivel:")
+                                @Html.DropDownListFor(m => m.Nivel, new SelectList(new[] {
+                                    new { Value = "", Text = "Selecciona el nivel" },
+                                    new { Value = "Principiante", Text = "Principiante" },
+                                    new { Value = "Intermedio", Text = "Intermedio" },
+                                    new { Value = "Avanzado", Text = "Avanzado" }
+                                }, "Value", "Text"), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.Nivel, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem;">
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.DuracionEntrenamiento, "Duración (minutos):")
+                                @Html.TextBoxFor(m => m.DuracionEntrenamiento, new { @class = "form-control", @type = "number", placeholder = "60", min = "1" })
+                                @Html.ValidationMessageFor(m => m.DuracionEntrenamiento, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.FechaInicio, "Fecha de Inicio:")
+                                @Html.TextBoxFor(m => m.FechaInicio, "{0:yyyy-MM-dd}", new { @class = "form-control", @type = "date" })
+                                @Html.ValidationMessageFor(m => m.FechaInicio, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.FechaCambioRutina, "Fecha de Cambio/Próxima Revisión (opcional):")
+                            @Html.TextBoxFor(m => m.FechaCambioRutina, "{0:yyyy-MM-dd}", new { @class = "form-control", @type = "date" })
+                            @Html.ValidationMessageFor(m => m.FechaCambioRutina, "", new { @class = "text-danger" })
+                            <small style="color: #666; font-size: 0.9em;">Fecha sugerida para cambiar o revisar la rutina</small>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn" id="cancel-rutina-btn">Cancelar</button>
+                            <button type="submit" class="submit-btn" id="submit-rutina">Crear Rutina</button>
+                        </div>
+                    }
+                </div>
+
+                <div id="rutinas-data">
+                    @if (Model?.Rutina != null && Model.Rutina.Any())
+                    {
+                        <div class="data-grid">
+                            @foreach (var rutina in Model.Rutina)
+                            {
+                                <div class="data-item">
+                                    <!-- Sección clickeable para ver detalles -->
+                                    <div class="detail-clickable"
+                                         data-type="rutina"
+                                         data-nombre="@rutina.Nombre"
+                                         data-descripcion="@rutina.Descripcion"
+                                         data-objetivo="@rutina.Objetivo">
+                                        <h4>@rutina.Nombre</h4>
+                                        <p><strong>Descripción:</strong> @rutina.Descripcion</p>
+                                        <p><strong>Objetivo:</strong> @rutina.Objetivo</p>
+
+                                        @if (!string.IsNullOrEmpty(rutina.Nivel))
+                                        {
+                                            <p><strong>Nivel:</strong> @rutina.Nivel</p>
+                                        }
+                                        @if (rutina.DuracionEntrenamiento.HasValue)
+                                        {
+                                            <p><strong>Duración:</strong> @rutina.DuracionEntrenamiento minutos</p>
+                                        }
+                                        @if (rutina.FechaInicio.HasValue)
+                                        {
+                                            <p><strong>Inicio:</strong> @rutina.FechaInicio.Value.ToString("dd/MM/yyyy")</p>
+                                        }
+                                        @if (rutina.FechaCambioRutina.HasValue)
+                                        {
+                                            <p><strong>Próxima Revisión:</strong> @rutina.FechaCambioRutina.Value.ToString("dd/MM/yyyy")</p>
+                                        }
+
+                                        <div class="view-indicator" style="color: #007bff; font-size: 0.9em;">
+                                            👁️ Clic para ver detalles
+                                        </div>
+                                    </div>
+
+                                    <!-- Botones de acción -->
+                                    <div class="item-actions" style="display: flex; gap: 10px; justify-content: flex-end; padding: 10px; border-top: 1px solid #eee;">
+                                        <button class="edit-btn"
+                                                data-type="rutina"
+                                                data-nombre="@rutina.Nombre"
+                                                data-descripcion="@rutina.Descripcion"
+                                                data-objetivo="@rutina.Objetivo"
+                                                data-nivel="@(rutina.Nivel ?? "")"
+                                                data-duracion="@(rutina.DuracionEntrenamiento?.ToString() ?? "")"
+                                                data-fechainicio="@(rutina.FechaInicio?.ToString("yyyy-MM-dd") ?? "")"
+                                                data-fechacambio="@(rutina.FechaCambioRutina?.ToString("yyyy-MM-dd") ?? "")">
+                                            ✏️ Editar
+                                        </button>
+                                        <button class="delete-btn"
+                                                data-type="rutina"
+                                                data-nombre="@rutina.Nombre">
+                                            🗑️ Eliminar
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <p>No hay rutinas disponibles. Haga clic en "Nueva Rutina" para crear una.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Contenido de Ejercicios -->
+            <div class="content-card" id="ejercicios-content" style="display: @(activeSection == "ejercicios" ? "block" : "none");">
+                <h2>💪 Biblioteca de Ejercicios</h2>
+
+                <!-- Botones de acción para ejercicios -->
+                <div class="section-header">
+                    <div class="action-buttons">
+                        <button class="create-btn" id="toggle-ejercicio-btn">
+                            <span id="toggle-text-ejercicio">➕ Nuevo Ejercicio</span>
+                        </button>
+                        <button class="refresh-btn" id="refresh-ejercicios-btn">
+                            🔄 Actualizar
+                        </button>
+                    </div>
+
+                    <!-- Buscador de ejercicios -->
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="search-ejercicios" placeholder="Buscar ejercicios por nombre, categoría o músculo..." class="search-input">
+                            <button class="search-btn" id="search-ejercicios-btn">🔍 Buscar</button>
+                            <button class="clear-btn" id="clear-ejercicios-btn">🗑️ Limpiar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario para crear ejercicio -->
+                <div class="form-container" id="formulario-ejercicio" style="display: none;">
+                    @using (Html.BeginForm("CrearEjercicio", "MenuPrincipal", FormMethod.Post, new { @class = "rutina-form", id = "form-ejercicio" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <h3 style="margin-bottom: 1.5rem; color: #28a745;">Crear Nuevo Ejercicio</h3>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Nombre, "Nombre del Ejercicio:")
+                            @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", placeholder = "Ej: Press de banca", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Nombre, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Descripcion, "Descripción:")
+                            @Html.TextAreaFor(m => m.Descripcion, new { @class = "form-control", placeholder = "Describe la técnica, posición, músculos trabajados...", rows = 4, required = "required" })
+                            @Html.ValidationMessageFor(m => m.Descripcion, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div style="display: flex; gap: 1rem;">
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Categoria, "Categoría:")
+                                @Html.DropDownListFor(m => m.Categoria, new SelectList(new[] {
+                                    new { Value = "", Text = "Selecciona una categoría" },
+                                    new { Value = "Fuerza", Text = "Fuerza" },
+                                    new { Value = "Cardio", Text = "Cardio" },
+                                    new { Value = "Flexibilidad", Text = "Flexibilidad" },
+                                    new { Value = "Funcional", Text = "Funcional" },
+                                    new { Value = "Rehabilitacion", Text = "Rehabilitación" },
+                                    new { Value = "Calistenia", Text = "Calistenia" }
+                                }, "Value", "Text"), new { @class = "form-control", required = "required" })
+                                @Html.ValidationMessageFor(m => m.Categoria, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.MusculoObjetivo, "Músculo Objetivo:")
+                                @Html.DropDownListFor(m => m.MusculoObjetivo, new SelectList(new[] {
+                                    new { Value = "", Text = "Selecciona el músculo" },
+                                    new { Value = "Pecho", Text = "Pecho" },
+                                    new { Value = "Espalda", Text = "Espalda" },
+                                    new { Value = "Hombros", Text = "Hombros" },
+                                    new { Value = "Brazos", Text = "Brazos" },
+                                    new { Value = "Piernas", Text = "Piernas" },
+                                    new { Value = "Gluteos", Text = "Glúteos" },
+                                    new { Value = "Abdomen", Text = "Abdomen" },
+                                    new { Value = "Cuerpo completo", Text = "Cuerpo completo" }
+                                }, "Value", "Text"), new { @class = "form-control", required = "required" })
+                                @Html.ValidationMessageFor(m => m.MusculoObjetivo, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.VideoURL, "URL del Video (opcional):")
+                            @Html.TextBoxFor(m => m.VideoURL, new { @class = "form-control", @type = "url", placeholder = "https://www.youtube.com/watch?v=..." })
+                            @Html.ValidationMessageFor(m => m.VideoURL, "", new { @class = "text-danger" })
+                            <small style="color: #666; font-size: 0.9em;">Puedes agregar un enlace de YouTube o video directo</small>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn" id="cancel-ejercicio-btn">Cancelar</button>
+                            <button type="submit" class="submit-btn" id="submit-ejercicio">Crear Ejercicio</button>
+                        </div>
+                    }
+                </div>
+
+                <div id="ejercicios-data">
+                    @if (Model?.Ejercicios != null && Model.Ejercicios.Any())
+                    {
+                        <div class="data-grid">
+                            @foreach (var ejercicio in Model.Ejercicios)
+                            {
+                                <div class="data-item">
+                                    <h4>@ejercicio.Nombre</h4>
+                                    <p><strong>Descripción:</strong> @ejercicio.Descripcion</p>
+                                    <p><strong>Categoría:</strong> @ejercicio.Categoria</p>
+                                    <p><strong>Músculo Objetivo:</strong> @ejercicio.MusculoObjetivo</p>
+
+                                    <!-- Mostrar video si existe -->
+                                    @if (!string.IsNullOrEmpty(ejercicio.VideoURL) && ejercicio.VideoURL != "Sin Video")
+                                    {
+                                        <div class="video-container" style="margin-top: 10px;">
+                                            <strong>Video:</strong>
+                                            @if (ejercicio.VideoURL.Contains("youtube.com") || ejercicio.VideoURL.Contains("youtu.be"))
+                                            {
+                                                var videoId = "";
+                                                if (ejercicio.VideoURL.Contains("watch?v="))
+                                                {
+                                                    videoId = ejercicio.VideoURL.Split('=')[1].Split('&')[0];
+                                                }
+                                                else if (ejercicio.VideoURL.Contains("youtu.be/"))
+                                                {
+                                                    videoId = ejercicio.VideoURL.Split('/').Last();
+                                                }
+
+                                                <iframe width="100%"
+                                                        height="200"
+                                                        src="https://www.youtube.com/embed/@videoId?rel=0&showinfo=0&modestbranding=1"
+                                                        frameborder="0"
+                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                        allowfullscreen
+                                                        style="border-radius: 8px; margin-top: 5px;">
+                                                </iframe>
+                                            }
+                                            else if (ejercicio.VideoURL.EndsWith(".mp4") || ejercicio.VideoURL.EndsWith(".webm") || ejercicio.VideoURL.EndsWith(".avi") || ejercicio.VideoURL.EndsWith(".mov"))
+                                            {
+                                                <video width="100%"
+                                                       height="200"
+                                                       controls
+                                                       style="border-radius: 8px; margin-top: 5px;">
+                                                    <source src="@ejercicio.VideoURL" type="video/mp4">
+                                                    Tu navegador no soporta el elemento video.
+                                                </video>
+                                            }
+                                            else
+                                            {
+                                                <a href="@ejercicio.VideoURL" target="_blank" style="color: #007bff; text-decoration: none;">
+                                                    🎥 Ver Video
+                                                </a>
+                                            }
+                                        </div>
+                                    }
+
+                                    <!-- Botones de acción -->
+                                    <div class="item-actions">
+                                        <button class="edit-btn"
+                                                data-type="ejercicio"
+                                                data-nombre="@ejercicio.Nombre"
+                                                data-descripcion="@ejercicio.Descripcion"
+                                                data-categoria="@ejercicio.Categoria"
+                                                data-musculoobjetivo="@ejercicio.MusculoObjetivo"
+                                                data-video="@ejercicio.VideoURL">
+                                            ✏️ Editar
+                                        </button>
+                                        <button class="delete-btn"
+                                                data-type="ejercicio"
+                                                data-nombre="@ejercicio.Nombre">
+                                            🗑️ Eliminar
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <p>No hay ejercicios disponibles. Haga clic en "Nuevo Ejercicio" para crear uno.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Contenido de Clientes -->
+            <div class="content-card" id="clientes-content" style="display: @(activeSection == "clientes" ? "block" : "none");">
+                <h2>👥 Gestión de Clientes</h2>
+
+                <!-- Botones de acción para clientes -->
+                <div class="section-header">
+                    <div class="action-buttons">
+                        <button class="create-btn" id="toggle-cliente-btn">
+                            <span id="toggle-text-cliente">➕ Nuevo Cliente</span>
+                        </button>
+                        <button class="refresh-btn" id="refresh-clientes-btn">
+                            🔄 Actualizar
+                        </button>
+                    </div>
+
+                    <!-- Buscador de clientes -->
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="search-clientes" placeholder="Buscar clientes por nombre, usuario o email..." class="search-input">
+                            <button class="search-btn" id="search-clientes-btn">🔍 Buscar</button>
+                            <button class="clear-btn" id="clear-clientes-btn">🗑️ Limpiar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario para crear cliente -->
+                <div class="form-container" id="formulario-cliente" style="display: none;">
+                    @using (Html.BeginForm("CrearCliente", "MenuPrincipal", FormMethod.Post, new { @class = "rutina-form", id = "form-cliente" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <h3 style="margin-bottom: 1.5rem; color: #28a745;">Registrar Nuevo Cliente</h3>
+
+                        <!-- Fila 1: Nombre y Apellidos -->
+                        <div style="display: flex; gap: 1rem;">
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Nombre, "Nombre:")
+                                @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", placeholder = "Nombre del cliente", required = "required" })
+                                @Html.ValidationMessageFor(m => m.Nombre, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Apellido1, "Primer Apellido:")
+                                @Html.TextBoxFor(m => m.Apellido1, new { @class = "form-control", placeholder = "Primer apellido", required = "required" })
+                                @Html.ValidationMessageFor(m => m.Apellido1, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <!-- Fila 2: Segundo Apellido y Usuario -->
+                        <div style="display: flex; gap: 1rem;">
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Apellido2, "Segundo Apellido:")
+                                @Html.TextBoxFor(m => m.Apellido2, new { @class = "form-control", placeholder = "Segundo apellido (opcional)" })
+                                @Html.ValidationMessageFor(m => m.Apellido2, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Usuario, "Usuario:")
+                                @Html.TextBoxFor(m => m.Usuario, new { @class = "form-control", placeholder = "Usuario único", required = "required" })
+                                @Html.ValidationMessageFor(m => m.Usuario, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <!-- Fila 3: Email -->
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Email, "Email:")
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @type = "email", placeholder = "cliente@ejemplo.com", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <!-- Fila 4: Peso, Estatura, % Grasa -->
+                        <div style="display: flex; gap: 1rem;">
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Peso, "Peso (kg):")
+                                @Html.TextBoxFor(m => m.Peso, new { @class = "form-control", @type = "number", step = "0.1", placeholder = "70.5" })
+                                @Html.ValidationMessageFor(m => m.Peso, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Estatura, "Estatura (cm):")
+                                @Html.TextBoxFor(m => m.Estatura, new { @class = "form-control", @type = "number", step = "0.1", placeholder = "175.5" })
+                                @Html.ValidationMessageFor(m => m.Estatura, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.PorcentajeGrasa, "% Grasa:")
+                                @Html.TextBoxFor(m => m.PorcentajeGrasa, new { @class = "form-control", @type = "number", step = "0.1", placeholder = "18.5" })
+                                @Html.ValidationMessageFor(m => m.PorcentajeGrasa, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <!-- Fila 5: Fecha Nacimiento -->
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.FechaNacimiento, "Fecha de Nacimiento:")
+                            @Html.TextBoxFor(m => m.FechaNacimiento, "{0:yyyy-MM-dd}", new { @class = "form-control", @type = "date" })
+                            @Html.ValidationMessageFor(m => m.FechaNacimiento, "", new { @class = "text-danger" })
+                        </div>
+
+                        <!-- Fila 6: Objetivo y Tipo Entrenamiento -->
+                        <div style="display: flex; gap: 1rem;">
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.Objetivo, "Objetivo:")
+                                @Html.TextBoxFor(m => m.Objetivo, new { @class = "form-control", placeholder = "Pérdida de peso..." })
+                                @Html.ValidationMessageFor(m => m.Objetivo, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group" style="flex: 1;">
+                                @Html.LabelFor(m => m.TipoEntrenamiento, "Tipo Entrenamiento:")
+                                @Html.TextBoxFor(m => m.TipoEntrenamiento, new { @class = "form-control", placeholder = "Funcional..." })
+                                @Html.ValidationMessageFor(m => m.TipoEntrenamiento, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <!-- Fila 7: Historial Médico -->
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.HistorialMedico, "Historial Médico:")
+                            @Html.TextAreaFor(m => m.HistorialMedico, new { @class = "form-control", rows = 3, placeholder = "Lesiones, condiciones..." })
+                            @Html.ValidationMessageFor(m => m.HistorialMedico, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn" id="cancel-cliente-btn">Cancelar</button>
+                            <button type="submit" class="submit-btn" id="submit-cliente">Registrar Cliente</button>
+                        </div>
+                    }
+                </div>
+
+                <div id="clientes-data">
+                    @if (Model?.Clientes != null && Model.Clientes.Any())
+                    {
+                        <div class="data-grid">
+                            @foreach (var cliente in Model.Clientes)
+                            {
+                                <div class="data-item">
+                                    <h4>@cliente.Nombre @cliente.Apellido1 @cliente.Apellido2</h4>
+                                    <p><strong>Usuario:</strong> @cliente.Usuario</p>
+                                    <p><strong>Email:</strong> @cliente.Email</p>
+
+                                    @if (cliente.Peso.HasValue)
+                                    {
+                                        <p><strong>Peso:</strong> @cliente.Peso kg</p>
+                                    }
+                                    @if (cliente.Estatura.HasValue)
+                                    {
+                                        <p><strong>Estatura:</strong> @cliente.Estatura cm</p>
+                                    }
+                                    @if (cliente.PorcentajeGrasa.HasValue)
+                                    {
+                                        <p><strong>% Grasa:</strong> @cliente.PorcentajeGrasa%</p>
+                                    }
+                                    @if (cliente.FechaNacimiento.HasValue)
+                                    {
+                                        <p><strong>Fecha Nac.:</strong> @cliente.FechaNacimiento.Value.ToString("dd/MM/yyyy")</p>
+                                    }
+                                    @if (!string.IsNullOrEmpty(cliente.Objetivo))
+                                    {
+                                        <p><strong>Objetivo:</strong> @cliente.Objetivo</p>
+                                    }
+                                    @if (!string.IsNullOrEmpty(cliente.TipoEntrenamiento))
+                                    {
+                                        <p><strong>Entrenamiento:</strong> @cliente.TipoEntrenamiento</p>
+                                    }
+                                    @if (!string.IsNullOrEmpty(cliente.HistorialMedico))
+                                    {
+                                        <p><strong>Historial:</strong> @cliente.HistorialMedico</p>
+                                    }
+
+                                    <!-- Botones de acción -->
+                                    <div class="item-actions">
+                                        <button class="edit-btn"
+                                                data-type="cliente"
+                                                data-username="@cliente.Usuario"
+                                                data-nombre="@cliente.Nombre"
+                                                data-apellido1="@cliente.Apellido1"
+                                                data-apellido2="@(cliente.Apellido2 ?? "")"
+                                                data-email="@cliente.Email"
+                                                data-peso="@(cliente.Peso?.ToString() ?? "")"
+                                                data-estatura="@(cliente.Estatura?.ToString() ?? "")"
+                                                data-porcentajegrasa="@(cliente.PorcentajeGrasa?.ToString() ?? "")"
+                                                data-fechanacimiento="@(cliente.FechaNacimiento?.ToString("yyyy-MM-dd") ?? "")"
+                                                data-objetivo="@(cliente.Objetivo ?? "")"
+                                                data-tipoentrenamiento="@(cliente.TipoEntrenamiento ?? "")"
+                                                data-historialmedico="@(cliente.HistorialMedico ?? "")">
+                                            ✏️ Editar
+                                        </button>
+                                        <button class="delete-btn"
+                                                data-type="cliente"
+                                                data-username="@cliente.Usuario">
+                                            🗑️ Eliminar
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <p>No hay clientes disponibles. Haga clic en "Nuevo Cliente" para crear uno.</p>
+                        </div>
+                    }
+                    
+                </div>
+            </div>
+
+            <!-- Contenido de Configuración -->
+            <div class="content-card" id="settings-content" style="display: @(activeSection == "settings" ? "block" : "none");">
+                <h2>⚙️ Configuración del Sistema</h2>
+                <p>Personaliza la configuración de FitForge según tus necesidades.</p>
+                <p>Ajusta preferencias, configura notificaciones y gestiona la seguridad.</p>
+
+                <div class="data-grid">
+                    <div class="data-item">
+                        <h4>Perfil del entrenador</h4>
+                        <p>Configura tu información personal y profesional</p>
+                    </div>
+                    <div class="data-item">
+                        <h4>Notificaciones y recordatorios</h4>
+                        <p>Gestiona las alertas y notificaciones del sistema</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 FitForge. Todos los derechos reservados. | Forjando tu mejor versión fitness</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="~/Scripts/MenuPrincipal-JS.js"></script>
+    <script>
+    // Variables globales de configuración
+    var appConfig = {
+        urls: {
+            obtenerRutinas: '@Url.Action("ObtenerRutinas", "MenuPrincipal")',
+            obtenerEjercicios: '@Url.Action("ObtenerEjercicios", "MenuPrincipal")',
+            obtenerClientes: '@Url.Action("ObtenerClientes", "MenuPrincipal")',
+            eliminarRutina: '@Url.Action("EliminarRutina", "MenuPrincipal")',
+            editarRutina: '@Url.Action("EditarRutina", "MenuPrincipal")',
+            eliminarEjercicio: '@Url.Action("EliminarEjercicio", "MenuPrincipal")',
+            editarEjercicio: '@Url.Action("EditarEjercicio", "MenuPrincipal")',
+            eliminarCliente: '@Url.Action("EliminarCliente", "MenuPrincipal")',
+            editarCliente: '@Url.Action("EditarCliente", "MenuPrincipal")',
+            buscarRutinas: '@Url.Action("BuscarRutinas", "MenuPrincipal")',
+            buscarEjercicios: '@Url.Action("BuscarEjercicios", "MenuPrincipal")',
+            buscarClientes: '@Url.Action("BuscarClientes", "MenuPrincipal")',
+            verDetallesRutina: '@Url.Action("VerDetallesRutina", "MenuPrincipal")',
+            logout: '@Url.Action("Logout", "MenuPrincipal")'
+        },
+        activeSection: '@activeSection'
+    };
+
+    // Inicializar la aplicación cuando el DOM esté listo
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            console.log('Iniciando configuración de FitForge...');
+
+            if (typeof setActionUrls === 'function') {
+                setActionUrls(appConfig.urls.obtenerRutinas, appConfig.urls.obtenerEjercicios, appConfig.urls.obtenerClientes);
+            }
+
+            if (typeof setEditDeleteUrls === 'function') {
+                setEditDeleteUrls(appConfig.urls);
+            }
+
+            if (typeof setLogoutUrl === 'function') {
+                setLogoutUrl(appConfig.urls.logout);
+            }
+
+            if (typeof setSearchUrls === 'function') {
+                setSearchUrls({
+                    buscarRutinas: appConfig.urls.buscarRutinas,
+                    buscarEjercicios: appConfig.urls.buscarEjercicios,
+                    buscarClientes: appConfig.urls.buscarClientes
+                });
+            }
+
+            currentSection = appConfig.activeSection;
+
+            console.log('FitForge URLs configuradas:', appConfig.urls);
+            console.log('Sección activa:', currentSection);
+
+            if (typeof activateEventListeners === 'function') {
+                activateEventListeners();
+            }
+
+            if (typeof setupSearchEvents === 'function') {
+                setupSearchEvents();
+            }
+
+            console.log('FitForge inicializado correctamente');
+        }, 100);
+    });
+    </script>
+</body>
+</html>

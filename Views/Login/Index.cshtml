@@ -1,0 +1,171 @@
+﻿@model FrontProyectoFit.Models.LoginModel
+@{
+    ViewBag.Title = "Iniciar Sesión - FitForge";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/Content/StylesLogin.css">
+
+</head>
+<body>
+    <!-- Animated Particles -->
+    <div class="particles"></div>
+
+    <!-- Grid Pattern -->
+    <div class="grid-pattern"></div>
+
+    <div class="login-container">
+        <div class="logo-section">
+            <div class="logo-container">
+                <div class="logo-ring"></div>
+                <div class="logo-ring"></div>
+                <div class="logo">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+            </div>
+            <h1 class="brand-name">FitForge</h1>
+            <p class="tagline">Elite Fitness Experience</p>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="success-message">
+                <i class="fas fa-check-circle" style="margin-right: 8px;"></i>@TempData["SuccessMessage"]
+            </div>
+        }
+
+        @using (Html.BeginForm("Login", "Login", FormMethod.Post, new { @class = "login-form", @id = "loginForm" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label for="Email">Correo Electrónico</label>
+                <div class="input-wrapper">
+                    @Html.TextBoxFor(m => m.Email, new
+                    {
+                        @class = "form-control",
+                        @placeholder = "nombre@ejemplo.com",
+                        @autocomplete = "email",
+                        @type = "email"
+                    })
+                    <i class="fas fa-envelope form-icon"></i>
+                </div>
+                @Html.ValidationMessageFor(m => m.Email)
+            </div>
+
+            <div class="form-group">
+                <label for="Contrasena">Contraseña</label>
+                <div class="input-wrapper">
+                    @Html.PasswordFor(m => m.Contrasena, new
+                    {
+                        @class = "form-control",
+                        @placeholder = "••••••••",
+                        @autocomplete = "current-password"
+                    })
+                    <i class="fas fa-lock form-icon"></i>
+                </div>
+                @Html.ValidationMessageFor(m => m.Contrasena)
+            </div>
+
+            {
+                var generalErrors = ViewData.ModelState[""]?.Errors;
+                if (generalErrors != null && generalErrors.Count > 0)
+                {
+                    <div class="general-error">
+                        @foreach (var error in generalErrors)
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                    </div>
+                }
+            }
+
+            <button type="submit" class="btn-login" id="loginBtn">
+                <span class="btn-text">Iniciar Sesión</span>
+                <span class="loading">
+                    <i class="fas fa-spinner"></i> Ingresando...
+                </span>
+            </button>
+        }
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/Scripts/MenuPrincipal-JS.js"></script>
+
+    <script>
+        // Create floating particles
+        document.addEventListener('DOMContentLoaded', function() {
+            const particlesContainer = document.querySelector('.particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+
+            // Form submission animation
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+
+            loginForm.addEventListener('submit', function() {
+                loginBtn.classList.add('is-loading');
+                loginBtn.disabled = true;
+            });
+
+            // Configure URLs
+            setActionUrls(
+                '@Url.Action("ObtenerRutinas", "MenuPrincipal")',
+                '@Url.Action("ObtenerEjercicios", "MenuPrincipal")',
+                '@Url.Action("ObtenerClientes", "MenuPrincipal")'
+            );
+
+            setEditDeleteUrls({
+                eliminarRutina: '@Url.Action("EliminarRutina", "MenuPrincipal")',
+                editarRutina: '@Url.Action("EditarRutina", "MenuPrincipal")',
+                eliminarEjercicio: '@Url.Action("EliminarEjercicio", "MenuPrincipal")',
+                editarEjercicio: '@Url.Action("EditarEjercicio", "MenuPrincipal")',
+                eliminarCliente: '@Url.Action("EliminarCliente", "MenuPrincipal")',
+                editarCliente: '@Url.Action("EditarCliente", "MenuPrincipal")'
+            });
+
+            console.log('FitForge Login System Ready');
+        });
+
+        // Logout function
+        var logoutUrl = '@Url.Action("Logout", "MenuPrincipal")';
+
+        function logout() {
+            if (confirm('¿Está seguro que desea cerrar sesión?')) {
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = logoutUrl;
+
+                var token = document.querySelector('input[name="__RequestVerificationToken"]');
+                if (token) {
+                    var tokenInput = document.createElement('input');
+                    tokenInput.type = 'hidden';
+                    tokenInput.name = '__RequestVerificationToken';
+                    tokenInput.value = token.value;
+                    form.appendChild(tokenInput);
+                }
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+</body>
+</html>

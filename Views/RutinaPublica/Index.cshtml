@@ -1,0 +1,454 @@
+﻿@model FrontProyectoFit.Models.RutinaPublicaModel
+
+@helper RenderEjercicio(FrontProyectoFit.Models.EjercicioPublico ejercicio)
+{
+    var videoUrl = "";
+    if (!string.IsNullOrEmpty(ejercicio.VideoURL) && ejercicio.VideoURL != "Sin Video")
+    {
+        if (ejercicio.VideoURL.Contains("youtube.com") || ejercicio.VideoURL.Contains("youtu.be"))
+        {
+            string videoId = "";
+            if (ejercicio.VideoURL.Contains("watch?v="))
+            {
+                videoId = ejercicio.VideoURL.Split('=')[1].Split('&')[0];
+            }
+            else if (ejercicio.VideoURL.Contains("youtu.be/"))
+            {
+                videoId = ejercicio.VideoURL.Split('/').Last();
+            }
+            videoUrl = $"https://www.youtube.com/embed/{videoId}";
+        }
+    }
+
+    <div class="ejercicio-card" id="ejercicio-@ejercicio.Orden">
+        <div class="ejercicio-header">
+            <h4>@ejercicio.Nombre</h4>
+        </div>
+
+        <div class="ejercicio-info">
+            <p><strong>Series:</strong> @ejercicio.Series</p>
+            <p><strong>Reps:</strong> @ejercicio.Repeticiones</p>
+            <p><strong>Descanso:</strong> @ejercicio.Descanso s</p>
+            @if (ejercicio.Peso > 0)
+            {
+                <p><strong>Peso:</strong> @ejercicio.Peso kg</p>
+            }
+            @if (!string.IsNullOrEmpty(ejercicio.Categoria))
+            {
+                <p><strong>Categoría:</strong> @ejercicio.Categoria</p>
+            }
+            @if (!string.IsNullOrEmpty(ejercicio.MusculoObjetivo))
+            {
+                <p><strong>Músculo:</strong> @ejercicio.MusculoObjetivo</p>
+            }
+            @if (!string.IsNullOrEmpty(ejercicio.Notas))
+            {
+                <div class="notas">@ejercicio.Notas</div>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(videoUrl))
+        {
+            <div class="video-container" onclick="expandirVideo('@videoUrl', '@ejercicio.Nombre')">
+                <iframe src="@videoUrl" frameborder="0" allowfullscreen loading="lazy"></iframe>
+            </div>
+        }
+        else
+        {
+            <div class="no-video-placeholder">
+                <div>
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📹</div>
+                    <p>No hay video disponible</p>
+                </div>
+            </div>
+        }
+
+        <div class="checkbox-container">
+            <label>
+                <input type="checkbox" onchange="marcarCompletado(@ejercicio.Orden, this)">
+                <span>Marcar como completado</span>
+            </label>
+        </div>
+    </div>
+}
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@Model.Rutina.Nombre - Mi Rutina</title>
+    <link rel="stylesheet" href="~/Content/StylessRutinaPublica.css">
+</head>
+<body>
+    <div class="header-mobile">
+        <h1>@Model.Rutina.Nombre</h1>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">💪</div>
+            <div class="brand-name">NutriApp</div>
+            <div class="tagline">Tu entrenamiento</div>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" onclick="switchSection('informacion')">
+                <span class="menu-icon">👤</span>
+                <span>Información</span>
+            </div>
+            <div class="menu-item" onclick="switchSection('rutina')">
+                <span class="menu-icon">📋</span>
+                <span>Rutina</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchSection('informacion')">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">Info</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('rutina')">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">Rutina</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-section active" id="informacion-section">
+            <div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    <div class="collapsible-title">
+                        <span class="collapsible-icon">👤</span>
+                        <span>Información Personal</span>
+                    </div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="collapsible-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Nombre Completo</div>
+                                <div class="info-value">@Model.Cliente.NombreCompleto</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Usuario</div>
+                                <div class="info-value">@Model.Cliente.Username</div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Cliente.Email))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Email</div>
+                                    <div class="info-value">@Model.Cliente.Email</div>
+                                </div>
+                            }
+                            @if (Model.Cliente.FechaNacimiento.HasValue)
+                            {
+                                var edad = DateTime.Now.Year - Model.Cliente.FechaNacimiento.Value.Year;
+                                if (DateTime.Now < Model.Cliente.FechaNacimiento.Value.AddYears(edad)) { edad--; }
+                                <div class="info-item">
+                                    <div class="info-label">Edad</div>
+                                    <div class="info-value">@edad años</div>
+                                </div>
+                            }
+                            @if (Model.Cliente.Peso > 0)
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Peso</div>
+                                    <div class="info-value">@Model.Cliente.Peso kg</div>
+                                </div>
+                            }
+                            @if (Model.Cliente.Estatura > 0)
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Estatura</div>
+                                    <div class="info-value">@Model.Cliente.Estatura cm</div>
+                                </div>
+                            }
+                            @if (Model.Cliente.PorcentajeGrasa > 0)
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">% Grasa</div>
+                                    <div class="info-value">@Model.Cliente.PorcentajeGrasa%</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Cliente.ObjetivosUsuario))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Objetivos</div>
+                                    <div class="info-value">@Model.Cliente.ObjetivosUsuario</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Cliente.TipoEntrenamiento))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Tipo de Entrenamiento</div>
+                                    <div class="info-value">@Model.Cliente.TipoEntrenamiento</div>
+                                </div>
+                            }
+                            @if (Model.Cliente.DuracionEjercicio > 0)
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Duración por Sesión</div>
+                                    <div class="info-value">@Model.Cliente.DuracionEjercicio min</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Cliente.HistorialMedico))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Historial Médico</div>
+                                    <div class="info-value">@Model.Cliente.HistorialMedico</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section" id="rutina-section">
+            <div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                    <div class="collapsible-title">
+                        <span class="collapsible-icon">📋</span>
+                        <span>Información de la Rutina</span>
+                    </div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="collapsible-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Nombre</div>
+                                <div class="info-value">@Model.Rutina.Nombre</div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Rutina.Descripcion))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Descripción</div>
+                                    <div class="info-value">@Model.Rutina.Descripcion</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Rutina.Objetivo))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Objetivo</div>
+                                    <div class="info-value">@Model.Rutina.Objetivo</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Rutina.Nivel))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Nivel</div>
+                                    <div class="info-value">@Model.Rutina.Nivel</div>
+                                </div>
+                            }
+                            @if (Model.Rutina.DuracionEntrenamiento.HasValue && Model.Rutina.DuracionEntrenamiento > 0)
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Duración por Sesión</div>
+                                    <div class="info-value">@Model.Rutina.DuracionEntrenamiento minutos</div>
+                                </div>
+                            }
+                            @if (Model.Rutina.FechaInicioEntrenamiento.HasValue)
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Fecha de Inicio</div>
+                                    <div class="info-value">@Model.Rutina.FechaInicioEntrenamiento.Value.ToString("dd/MM/yyyy")</div>
+                                </div>
+                            }
+                            @if (Model.Rutina.FechaCambioRutina.HasValue)
+                            {
+                                <div class="info-item">
+                                    <div class="info-label">Fecha de Cambio de Rutina</div>
+                                    <div class="info-value">@Model.Rutina.FechaCambioRutina.Value.ToString("dd/MM/yyyy")</div>
+                                </div>
+                            }
+                            <div class="info-item">
+                                <div class="info-label">Total de Ejercicios</div>
+                                <div class="info-value">@Model.Rutina.TotalEjercicios ejercicios</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @{
+                if (Model.Rutina.Ejercicios != null && Model.Rutina.Ejercicios.Any())
+                {
+                    var porCategoria = Model.Rutina.Ejercicios
+                        .Where(e => !string.IsNullOrEmpty(e.CategoriaRutina))
+                        .GroupBy(e => e.CategoriaRutina)
+                        .ToDictionary(g => g.Key, g => g.ToList());
+
+                    var sinCategoria = Model.Rutina.Ejercicios
+                        .Where(e => string.IsNullOrEmpty(e.CategoriaRutina))
+                        .OrderBy(e => e.Orden)
+                        .ToList();
+
+                    foreach (var cat in porCategoria.OrderBy(c => c.Key))
+                    {
+                        var catId = "cat-" + cat.Key.GetHashCode();
+                        var ejerciciosCat = cat.Value.Where(e =>
+                            string.IsNullOrEmpty(e.Subcategoria) ||
+                            string.IsNullOrWhiteSpace(e.Subcategoria) ||
+                            e.Subcategoria.Equals("Sin Subcategoría", StringComparison.OrdinalIgnoreCase) ||
+                            e.Subcategoria.Equals("Sin Subcategoria", StringComparison.OrdinalIgnoreCase)
+                        ).OrderBy(e => e.Orden).ToList();
+
+                        var porSubcat = cat.Value.Where(e =>
+                            !string.IsNullOrEmpty(e.Subcategoria) &&
+                            !string.IsNullOrWhiteSpace(e.Subcategoria) &&
+                            !e.Subcategoria.Equals("Sin Subcategoría", StringComparison.OrdinalIgnoreCase) &&
+                            !e.Subcategoria.Equals("Sin Subcategoria", StringComparison.OrdinalIgnoreCase)
+                        )
+                            .GroupBy(e => e.Subcategoria)
+                            .ToDictionary(g => g.Key, g => g.OrderBy(e => e.Orden).ToList());
+
+                        <div class="categoria-section">
+                            <div class="categoria-header" onclick="toggleCategoria('@catId')">
+                                <div>
+                                    <h3>@cat.Key</h3>
+                                    @if (!string.IsNullOrEmpty(cat.Value.FirstOrDefault()?.DescripcionCategoria))
+                                    {
+                                        <p class="categoria-descripcion">@cat.Value.First().DescripcionCategoria</p>
+                                    }
+                                </div>
+                                <span class="toggle-icon">▼</span>
+                            </div>
+                            <div class="categoria-content" id="@catId">
+                                <div class="collapsible-body">
+                                    @foreach (var ejercicio in ejerciciosCat)
+                                    {
+                                        @RenderEjercicio(ejercicio)
+                                    }
+
+                                    @if (porSubcat.Any())
+                                    {
+                                        foreach (var subcat in porSubcat.OrderBy(s => s.Key))
+                                        {
+                                            var subcatId = "subcat-" + subcat.Key.GetHashCode();
+                                            <div class="subcategoria-section">
+                                                <div class="subcategoria-header" onclick="toggleSubcategoria('@subcatId')">
+                                                    <h4>@subcat.Key</h4>
+                                                    <span class="toggle-icon">▼</span>
+                                                </div>
+                                                <div class="subcategoria-content" id="@subcatId">
+                                                    @foreach (var ejercicio in subcat.Value)
+                                                    {
+                                                        @RenderEjercicio(ejercicio)
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    foreach (var ejercicio in sinCategoria)
+                    {
+                        @RenderEjercicio(ejercicio)
+                    }
+                }
+                else
+                {
+                    <div class="collapsible-card">
+                        <div class="collapsible-body">
+                            <p style="text-align: center; color: var(--text-muted);">No hay ejercicios en esta rutina</p>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <script>
+        const token = '@(Model?.Token ?? "")';
+
+        function switchSection(section) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section + '-section').classList.add('active');
+            document.querySelectorAll('.menu-item, .nav-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function toggleCollapsible(header) {
+            header.classList.toggle('expanded');
+            const content = header.nextElementSibling;
+            content.classList.toggle('show');
+        }
+
+        function toggleCategoria(catId) {
+            const content = document.getElementById(catId);
+            const header = content.previousElementSibling;
+            const icon = header.querySelector('.toggle-icon');
+            content.classList.toggle('show');
+            icon.style.transform = content.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function toggleSubcategoria(subcatId) {
+            const content = document.getElementById(subcatId);
+            const header = content.previousElementSibling;
+            const icon = header.querySelector('.toggle-icon');
+            content.classList.toggle('show');
+            icon.style.transform = content.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function expandirVideo(videoUrl, nombreEjercicio) {
+            if (!videoUrl || videoUrl.trim() === '') {
+                console.error('URL de video vacía');
+                return;
+            }
+            const width = Math.min(1200, window.screen.width * 0.9);
+            const height = Math.min(700, window.screen.height * 0.8);
+            const left = (window.screen.width - width) / 2;
+            const top = (window.screen.height - height) / 2;
+            window.open(videoUrl, 'video_' + Date.now(), `width=${width},height=${height},left=${left},top=${top},resizable=yes`);
+        }
+
+        function marcarCompletado(orden, checkbox) {
+            const ejercicioCard = checkbox.closest('.ejercicio-card');
+            if (checkbox.checked) {
+                ejercicioCard.classList.add('completed');
+                mostrarMensaje('¡Ejercicio completado!');
+            } else {
+                ejercicioCard.classList.remove('completed');
+            }
+        }
+
+        function mostrarMensaje(mensaje) {
+            const notification = document.createElement('div');
+            notification.textContent = mensaje;
+            notification.style.cssText = `
+                position: fixed; top: 20px; right: 20px;
+                background: linear-gradient(135deg, var(--primary) 0%, #a855f7 100%);
+                color: white; padding: 1rem 1.5rem; border-radius: 12px;
+                box-shadow: 0 10px 40px rgba(124, 58, 237, 0.5);
+                z-index: 9999; font-weight: 500; font-size: 0.875rem;
+                opacity: 0; transform: translateX(100%); transition: all 0.3s ease;
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => { notification.style.opacity = '1'; notification.style.transform = 'translateX(0)'; }, 10);
+            setTimeout(() => {
+                notification.style.opacity = '0'; notification.style.transform = 'translateX(100%)';
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.collapsible-content, .categoria-content, .subcategoria-content').forEach(content => {
+                content.classList.remove('show');
+            });
+            document.querySelectorAll('.collapsible-header').forEach(header => {
+                header.classList.remove('expanded');
+            });
+        });
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,325 @@
+﻿@model FrontProyectoFit.Models.RutinaConEjerciciosModel
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios de Rutina - FitForge</title>
+    <link rel="stylesheet" href="~/Content/estilosRutina.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="back-btn" onclick="window.history.back()">← Volver</button>
+            <h1 class="app-title">Ejercicios - @Model.NombreRutina</h1>
+        </div>
+        <div class="header-buttons">
+            <button class="assign-btn" id="assign-rutina-btn">📤 Enviar Rutina</button>
+            <button class="logout-btn" id="logout-btn">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Área de contenido principal -->
+        <main class="content-area">
+            <!-- Información de la rutina -->
+            <div class="rutina-info">
+                <div class="rutina-info-header collapsed" onclick="this.classList.toggle('collapsed')">
+                    <h2>@Model.NombreRutina</h2>
+                    <span class="collapse-indicator">▼</span>
+                </div>
+
+            <!-- Sección de ejercicios de la rutina -->
+            <div class="content-card">
+                <div class="section-header">
+                    <h3>Ejercicios de la Rutina</h3>
+                    <div class="action-buttons">
+                        <button class="create-btn" id="add-categoria-btn">
+                            📁 Nueva Categoría
+                        </button>
+                        <button class="create-btn" id="add-ejercicio-btn">
+                            ➕ Agregar Ejercicio
+                        </button>
+                        <button class="refresh-btn" id="refresh-ejercicios-btn">
+                            🔄 Actualizar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulario para crear categoría -->
+                <div class="form-container" id="formulario-categoria" style="display:none;">
+                    <form id="form-crear-categoria" class="ejercicio-form">
+                        <h4>Crear Nueva Categoría</h4>
+
+                        <div class="form-group">
+                            <label for="categoria-nombre">Nombre de la Categoría:</label>
+                            <input type="text" id="categoria-nombre" class="form-control" required placeholder="Ej: Calentamiento, Pierna, Espalda...">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="categoria-descripcion">Descripción (opcional):</label>
+                            <textarea id="categoria-descripcion" class="form-control" rows="2" placeholder="Descripción de la categoría..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn" id="cancel-categoria-btn">Cancelar</button>
+                            <button type="submit" class="submit-btn">Crear Categoría</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Formulario para crear subcategoría -->
+                <div class="form-container" id="formulario-subcategoria" style="display:none;">
+                    <form id="form-crear-subcategoria" class="ejercicio-form">
+                        <h4>Crear Nueva Subcategoría</h4>
+
+                        <input type="hidden" id="subcategoria-categoria-padre">
+
+                        <div class="form-group">
+                            <label>Categoría Principal:</label>
+                            <input type="text" id="subcategoria-categoria-nombre" class="form-control" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subcategoria-nombre">Nombre de la Subcategoría:</label>
+                            <input type="text" id="subcategoria-nombre" class="form-control" required placeholder="Ej: Cuádriceps, Isquiotibiales...">
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn" id="cancel-subcategoria-btn">Cancelar</button>
+                            <button type="submit" class="submit-btn">Crear Subcategoría</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Formulario para agregar ejercicio -->
+                <div class="form-container" id="formulario-ejercicio" style="display:none;">
+                    <form id="form-agregar-ejercicio" class="ejercicio-form">
+                        <h4>Agregar Ejercicio a la Rutina</h4>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ejercicio-select">Seleccionar Ejercicio:</label>
+                                <select id="ejercicio-select" class="form-control" required>
+                                    <option value="">Seleccione un ejercicio...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="orden-input">Orden en Grupo:</label>
+                                <input type="number" id="orden-input" class="form-control" min="1" required value="1">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ejercicio-categoria">Categoría:</label>
+                                <select id="ejercicio-categoria" class="form-control">
+                                    <option value="">Sin categoría</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ejercicio-subcategoria">Subcategoría:</label>
+                                <select id="ejercicio-subcategoria" class="form-control" disabled>
+                                    <option value="">Sin subcategoría</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="series-input">Series:</label>
+                                <input type="number" id="series-input" class="form-control" min="1" max="50" value="3">
+                            </div>
+                            <div class="form-group">
+                                <label for="repeticiones-input">Repeticiones:</label>
+                                <input type="number" id="repeticiones-input" class="form-control" min="1" max="500" value="12">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="descanso-input">Descanso (segundos):</label>
+                                <input type="number" id="descanso-input" class="form-control" min="0" value="90">
+                            </div>
+                            <div class="form-group">
+                                <label for="peso-input">Peso (kg):</label>
+                                <input type="number" id="peso-input" class="form-control" step="0.5" min="0">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notas-input">Notas:</label>
+                            <textarea id="notas-input" class="form-control" rows="2" placeholder="Notas adicionales..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="cancel-btn" id="cancel-ejercicio-btn">Cancelar</button>
+                            <button type="submit" class="submit-btn">Agregar Ejercicio</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de ejercicios -->
+                <div id="ejercicios-data" class="ejercicios-container">
+                    <!-- Los ejercicios se cargarán dinámicamente aquí -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para editar ejercicio -->
+    <div id="modal-editar" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Editar Ejercicio en Rutina</h4>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="form-editar-ejercicio" class="ejercicio-form">
+                    <!-- CAMPOS OCULTOS NECESARIOS -->
+                    <input type="hidden" id="edit-nombre-ejercicio">
+                    <input type="hidden" id="edit-categoria-actual">
+                    <input type="hidden" id="edit-subcategoria-actual">
+
+                    <div class="form-group">
+                        <label>Ejercicio:</label>
+                        <input type="text" id="edit-ejercicio-nombre" class="form-control" readonly>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-orden">Orden Actual:</label>
+                            <input type="number" id="edit-orden" class="form-control" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-nuevo-orden">Nuevo Orden:</label>
+                            <input type="number" id="edit-nuevo-orden" class="form-control" min="1">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-nueva-categoria">Nueva Categoría (opcional):</label>
+                            <select id="edit-nueva-categoria" class="form-control">
+                                <option value="">Mantener actual</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-nueva-subcategoria">Nueva Subcategoría (opcional):</label>
+                            <select id="edit-nueva-subcategoria" class="form-control" disabled>
+                                <option value="">Mantener actual</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-series">Series:</label>
+                            <input type="number" id="edit-series" class="form-control" min="1" max="50">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-repeticiones">Repeticiones:</label>
+                            <input type="number" id="edit-repeticiones" class="form-control" min="1" max="500">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-descanso">Descanso (segundos):</label>
+                            <input type="number" id="edit-descanso" class="form-control" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-peso">Peso (kg):</label>
+                            <input type="number" id="edit-peso" class="form-control" step="0.5" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-notas">Notas:</label>
+                        <textarea id="edit-notas" class="form-control" rows="2" placeholder="Notas adicionales..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn close-modal">Cancelar</button>
+                        <button type="submit" class="submit-btn">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para asignar rutina -->
+    <div id="modal-asignar" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Enviar Rutina a Cliente</h4>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="form-asignar-rutina">
+                    <div class="form-group">
+                        <label>Rutina:</label>
+                        <input type="text" value="@Model.NombreRutina" class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="cliente-select">Seleccionar Cliente:</label>
+                        <select id="cliente-select" class="form-control" required>
+                            <option value="">Seleccione un cliente...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="notas-asignacion">Notas adicionales (opcional):</label>
+                        <textarea id="notas-asignacion" class="form-control" rows="3" placeholder="Instrucciones o notas para el cliente..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn close-modal">Cancelar</button>
+                        <button type="submit" class="submit-btn">Enviar Rutina</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 FitForge. Todos los derechos reservados. | Gestión de Rutinas</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="~/Scripts/RutinaEjercicios.js"></script>
+    <script>
+        // Variables globales de configuración
+        var appConfig = {
+            rutinaNombre: '@Model.NombreRutina',
+            urls: {
+                obtenerEjerciciosRutina: '@Url.Action("ObtenerEjerciciosRutina", "RutinaConEjercicios")',
+                obtenerEjerciciosDisponibles: '@Url.Action("ObtenerEjerciciosDisponibles", "RutinaConEjercicios")',
+                agregarEjercicio: '@Url.Action("AgregarEjercicio", "RutinaConEjercicios")',
+                editarEjercicio: '@Url.Action("EditarEjercicio", "RutinaConEjercicios")',
+                eliminarEjercicio: '@Url.Action("EliminarEjercicio", "RutinaConEjercicios")',
+                crearCategoria: '@Url.Action("CrearCategoria", "RutinaConEjercicios")',
+                crearSubcategoria: '@Url.Action("CrearSubcategoria", "RutinaConEjercicios")',
+                obtenerClientes: '@Url.Action("ObtenerClientes", "RutinaConEjercicios")',
+                asignarRutina: '@Url.Action("AsignarRutinaCliente", "RutinaConEjercicios")',
+                logout: '@Url.Action("Logout", "RutinaConEjercicios")'
+            }
+        };
+
+        // Inicializar la aplicación cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(function () {
+                console.log('Inicializando RutinaEjercicios...');
+
+                if (typeof inicializarRutinaEjercicios === 'function') {
+                    inicializarRutinaEjercicios(appConfig);
+                } else {
+                    console.error('La función inicializarRutinaEjercicios no está definida en RutinaEjercicios.js');
+                }
+
+                console.log('RutinaEjercicios inicializado correctamente');
+            }, 100);
+        });
+    </script>
+</body>
+</html>
